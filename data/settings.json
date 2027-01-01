@@ -1,0 +1,32 @@
+{
+  "table": "settings",
+  "columns": [
+    "id",
+    "start_date",
+    "start_member_id",
+    "skip_weekends",
+    "updated_at",
+    "holidays_seeded",
+    "holidays_synced_at",
+    "holidays_sync_requested_at",
+    "holidays_sync_note",
+    "prompt_daily_limit",
+    "outfit_season_mode"
+  ],
+  "rowCount": 1,
+  "rows": [
+    {
+      "id": 1,
+      "start_date": "2027-01-04",
+      "start_member_id": 1,
+      "skip_weekends": 1,
+      "updated_at": 1798774031909,
+      "holidays_seeded": 1,
+      "holidays_synced_at": 1798764604014,
+      "holidays_sync_requested_at": 1798764593584,
+      "holidays_sync_note": "來源：Google Calendar 台灣的節慶假日（zh-tw.taiwan#holiday@group.v.calendar.google.com，Asia/Taipei）；涵蓋 2027 年與 2028 年全部事件，依 description 第一行分類：國定假日 37 筆、假日節慶 20 筆。",
+      "prompt_daily_limit": 20,
+      "outfit_season_mode": "auto"
+    }
+  ]
+}

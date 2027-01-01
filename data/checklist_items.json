@@ -1,0 +1,55 @@
+{
+  "table": "checklist_items",
+  "columns": [
+    "id",
+    "group_label",
+    "text",
+    "sort_order",
+    "active"
+  ],
+  "rowCount": 6,
+  "rows": [
+    {
+      "id": 1,
+      "group_label": "茶水間",
+      "text": "清洗水槽",
+      "sort_order": 0,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "group_label": "茶水間",
+      "text": "處理廚餘",
+      "sort_order": 1,
+      "active": 1
+    },
+    {
+      "id": 3,
+      "group_label": "茶水間",
+      "text": "擦拭桌面",
+      "sort_order": 2,
+      "active": 1
+    },
+    {
+      "id": 4,
+      "group_label": "",
+      "text": "收集垃圾並更換垃圾袋",
+      "sort_order": 3,
+      "active": 1
+    },
+    {
+      "id": 5,
+      "group_label": "",
+      "text": "整理會議室桌椅",
+      "sort_order": 4,
+      "active": 1
+    },
+    {
+      "id": 6,
+      "group_label": "",
+      "text": "整理回收物",
+      "sort_order": 5,
+      "active": 1
+    }
+  ]
+}

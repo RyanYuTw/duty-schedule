@@ -1,0 +1,13 @@
+{
+  "description": "A duty roster space showing the daily cleaning duty rotation, each member as an animated tangyuan character, with drag-to-swap, member management, cleaning steps, and a queryable operation log for shared use.",
+  "entry": "client/dist/index.html",
+  "name": "值日生輪值表",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "zhi-ri-sheng-lun-zhi-biao",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}

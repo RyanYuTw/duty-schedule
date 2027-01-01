@@ -1,0 +1,15 @@
+{
+  "table": "audit_log",
+  "columns": [
+    "id",
+    "actor_name",
+    "actor_source",
+    "action_type",
+    "summary",
+    "before_text",
+    "after_text",
+    "created_at"
+  ],
+  "rowCount": 0,
+  "rows": []
+}

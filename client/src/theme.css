@@ -1,0 +1,395 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #fffaf0;
+  --surface: #ffffff;
+  --surface-alt: #fdf3df;
+  --text: #2b2620;
+  --dim: #6b6257;
+  --border: #eadfc8;
+  --accent: #2f7d5b;
+  --on-accent: #ffffff;
+  --danger: #e0524d;
+  --warn: #e9b44c;
+  /* 「我的強調」紫色系：與今日值日紅、指定黃區分 */
+  --highlight: #7c3aed;
+  --highlight-bg: #efe7fd;
+  --on-highlight: #ffffff;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1a15;
+    --surface: #2a251d;
+    --surface-alt: #332c21;
+    --text: #f5eedd;
+    --dim: #b8ab93;
+    --border: #453b2b;
+    --accent: #4cc38a;
+    --on-accent: #10241a;
+    --danger: #ff7a72;
+    --warn: #f2c94c;
+    --highlight: #b79cff;
+    --highlight-bg: #3a2d5c;
+    --on-highlight: #241640;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+/* ---- 湯圓日常動畫 ----
+   --amp 控制幅度（值日最大、待命小動作）、--dur 控制速度（prompt 可調悠閒/活潑）、
+   --delay 錯開節奏。每位成員一種日常小動作，身體/手臂/腳一起動，不打掃。 */
+.ty-char { --amp: 0.45; --dur: 2.7s; }
+.ty-char-duty { --amp: 1; --dur: 1.3s; }
+.ty-char-next { --amp: 0.62; --dur: 2.1s; }
+.ty-char g { transform-box: view-box; }
+
+@keyframes room-fan {
+  to { transform: rotate(360deg); }
+}
+.room-fan {
+  animation: room-fan 2.4s linear infinite;
+}
+@keyframes ty-tag-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ty-tag-in {
+  animation: ty-tag-in 200ms ease-out 450ms backwards;
+  transition: opacity 120ms ease-out;
+}
+@keyframes ty-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+@keyframes ty-sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+@keyframes ty-spotlight {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+
+/* 身體律動（依日常動作不同） */
+@keyframes ty-motion-sway {
+  0%, 100% { transform: rotate(calc(var(--amp) * -3.5deg)) translateX(calc(var(--amp) * -2.5px)); }
+  50% { transform: rotate(calc(var(--amp) * 3.5deg)) translateX(calc(var(--amp) * 2.5px)); }
+}
+@keyframes ty-motion-jump {
+  0%, 100% { transform: translateY(0) scale(1.03, 0.95); }
+  35% { transform: translateY(calc(var(--amp) * -12px)) scale(0.97, 1.04); }
+  55% { transform: translateY(calc(var(--amp) * -9px)) scale(1, 1.02); }
+  75% { transform: translateY(0) scale(1.04, 0.94); }
+}
+@keyframes ty-motion-spin {
+  /* 轉圈：左右轉身＋小跳，不翻面壓扁，月曆小圖也始終看得見湯圓身體 */
+  0%, 100% { transform: scaleX(1) rotate(0deg) translateY(0); }
+  25% { transform: scaleX(calc(1 - var(--amp) * 0.42)) rotate(calc(var(--amp) * -7deg)) translateY(calc(var(--amp) * -5px)); }
+  50% { transform: scaleX(1) rotate(0deg) translateY(calc(var(--amp) * -2px)); }
+  75% { transform: scaleX(calc(1 - var(--amp) * 0.42)) rotate(calc(var(--amp) * 7deg)) translateY(calc(var(--amp) * -5px)); }
+}
+@keyframes ty-motion-tea {
+  0%, 100% { transform: rotate(calc(var(--amp) * -1.4deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--amp) * 1.4deg)) translateY(calc(var(--amp) * -2px)); }
+}
+@keyframes ty-motion-book {
+  0%, 100% { transform: rotate(calc(var(--amp) * -1deg)) translateY(0); }
+  50% { transform: rotate(calc(var(--amp) * 1deg)) translateY(calc(var(--amp) * 1.6px)); }
+}
+@keyframes ty-motion-nap {
+  0%, 100% { transform: rotate(calc(var(--amp) * 2.4deg)) scale(1, 1); }
+  50% { transform: rotate(calc(var(--amp) * 3.6deg)) scale(1.02, 0.985) translateY(calc(var(--amp) * 1.8px)); }
+}
+@keyframes ty-motion-stretch {
+  0%, 100% { transform: scale(1.02, 0.97) translateY(calc(var(--amp) * 2px)); }
+  50% { transform: scale(0.96, 1.07) translateY(calc(var(--amp) * -4px)); }
+}
+@keyframes ty-motion-clap {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(calc(var(--amp) * -4.5px)) scale(0.99, 1.02); }
+}
+
+/* 貼身小手（無手臂段）：只小幅旋轉/位移 */
+@keyframes ty-arm-wave {
+  0%, 100% { transform: rotate(calc(var(--amp) * -20deg)); }
+  50% { transform: rotate(calc(var(--amp) * 16deg)); }
+}
+@keyframes ty-arm-idle {
+  0%, 100% { transform: rotate(calc(var(--amp) * -5deg)); }
+  50% { transform: rotate(calc(var(--amp) * 5deg)); }
+}
+@keyframes ty-arm-jump-l {
+  0%, 100% { transform: rotate(calc(var(--amp) * 8deg)); }
+  40% { transform: rotate(calc(var(--amp) * -12deg)) translateY(calc(var(--amp) * -2.5px)); }
+}
+@keyframes ty-arm-jump-r {
+  0%, 100% { transform: rotate(calc(var(--amp) * -8deg)); }
+  40% { transform: rotate(calc(var(--amp) * 12deg)) translateY(calc(var(--amp) * -2.5px)); }
+}
+@keyframes ty-arm-tea {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(calc(var(--amp) * -6deg)) translateY(calc(var(--amp) * -2.5px)); }
+}
+@keyframes ty-arm-hold {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--amp) * 1.8px)); }
+}
+@keyframes ty-arm-droop {
+  0%, 100% { transform: rotate(calc(var(--amp) * -2deg)); }
+  50% { transform: rotate(calc(var(--amp) * 2.5deg)) translateY(calc(var(--amp) * 1.5px)); }
+}
+@keyframes ty-arm-stretch-l {
+  0%, 100% { transform: rotate(calc(var(--amp) * 6deg)) translateY(calc(var(--amp) * 2px)); }
+  50% { transform: rotate(calc(var(--amp) * -8deg)) translateY(calc(var(--amp) * -3px)); }
+}
+@keyframes ty-arm-stretch-r {
+  0%, 100% { transform: rotate(calc(var(--amp) * -6deg)) translateY(calc(var(--amp) * 2px)); }
+  50% { transform: rotate(calc(var(--amp) * 8deg)) translateY(calc(var(--amp) * -3px)); }
+}
+@keyframes ty-arm-swing {
+  0%, 100% { transform: rotate(calc(var(--amp) * -13deg)); }
+  50% { transform: rotate(calc(var(--amp) * 13deg)); }
+}
+@keyframes ty-arm-swing-r {
+  0%, 100% { transform: rotate(calc(var(--amp) * 13deg)); }
+  50% { transform: rotate(calc(var(--amp) * -13deg)); }
+}
+@keyframes ty-arm-clap-l {
+  0%, 100% { transform: translateX(calc(var(--amp) * -4px)) rotate(calc(var(--amp) * -5deg)); }
+  50% { transform: translateX(calc(var(--amp) * 2.5px)) rotate(calc(var(--amp) * 4deg)); }
+}
+@keyframes ty-arm-clap-r {
+  0%, 100% { transform: translateX(calc(var(--amp) * 4px)) rotate(calc(var(--amp) * 5deg)); }
+  50% { transform: translateX(calc(var(--amp) * -2.5px)) rotate(calc(var(--amp) * -4deg)); }
+}
+
+/* 小短腳：交替踏步（腳掌在身體下緣上下點地，不擺長腿） */
+@keyframes ty-leg-l {
+  0%, 100% { transform: translateY(0) rotate(calc(var(--amp) * 3deg)); }
+  50% { transform: translateY(calc(var(--amp) * -3.5px)) rotate(calc(var(--amp) * -5deg)); }
+}
+@keyframes ty-leg-r {
+  0%, 100% { transform: translateY(calc(var(--amp) * -3.5px)) rotate(calc(var(--amp) * 5deg)); }
+  50% { transform: translateY(0) rotate(calc(var(--amp) * -3deg)); }
+}
+
+/* 日常小道具 */
+@keyframes ty-prop-tea {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(calc(var(--amp) * -6deg)) translateY(calc(var(--amp) * -3px)); }
+}
+@keyframes ty-steam {
+  0%, 100% { opacity: 0.25; transform: translateY(2px); }
+  50% { opacity: 0.95; transform: translateY(-3px); }
+}
+@keyframes ty-prop-book {
+  0%, 100% { transform: rotate(calc(var(--amp) * -1.2deg)); }
+  50% { transform: rotate(calc(var(--amp) * 1.2deg)) translateY(calc(var(--amp) * 1.5px)); }
+}
+@keyframes ty-zzz {
+  0%, 100% { opacity: 0.45; transform: translateY(3px); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
+@keyframes ty-notes {
+  0%, 100% { opacity: 0.5; transform: translateY(2.5px) rotate(-3deg); }
+  50% { opacity: 1; transform: translateY(-3.5px) rotate(3deg); }
+}
+
+.ty-blink { animation: ty-blink 4.4s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+.ty-sparkle { animation: ty-sparkle 1.6s ease-in-out infinite; transform-origin: center; }
+.ty-spotlight { animation: ty-spotlight 2.4s ease-in-out infinite; }
+
+.ty-motion-sway, .ty-motion-jump, .ty-motion-spin, .ty-motion-tea,
+.ty-motion-book, .ty-motion-nap, .ty-motion-stretch, .ty-motion-clap,
+.ty-arm-wave, .ty-arm-idle, .ty-arm-jump-l, .ty-arm-jump-r, .ty-arm-tea,
+.ty-arm-hold, .ty-arm-droop, .ty-arm-stretch-l, .ty-arm-stretch-r,
+.ty-arm-swing, .ty-arm-swing-r, .ty-arm-clap-l, .ty-arm-clap-r,
+.ty-leg-l, .ty-leg-r, .ty-prop-tea, .ty-steam, .ty-prop-book,
+.ty-zzz, .ty-notes {
+  animation-duration: var(--dur);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: var(--delay, 0s);
+}
+.ty-motion-sway { animation-name: ty-motion-sway; }
+.ty-motion-jump { animation-name: ty-motion-jump; }
+.ty-motion-spin { animation-name: ty-motion-spin; }
+.ty-motion-tea { animation-name: ty-motion-tea; }
+.ty-motion-book { animation-name: ty-motion-book; }
+.ty-motion-nap { animation-name: ty-motion-nap; }
+.ty-motion-stretch { animation-name: ty-motion-stretch; }
+.ty-motion-clap { animation-name: ty-motion-clap; }
+.ty-arm-wave { animation-name: ty-arm-wave; }
+.ty-arm-idle { animation-name: ty-arm-idle; }
+.ty-arm-jump-l { animation-name: ty-arm-jump-l; }
+.ty-arm-jump-r { animation-name: ty-arm-jump-r; }
+.ty-arm-tea { animation-name: ty-arm-tea; }
+.ty-arm-hold { animation-name: ty-arm-hold; }
+.ty-arm-droop { animation-name: ty-arm-droop; }
+.ty-arm-stretch-l { animation-name: ty-arm-stretch-l; }
+.ty-arm-stretch-r { animation-name: ty-arm-stretch-r; }
+.ty-arm-swing { animation-name: ty-arm-swing; }
+.ty-arm-swing-r { animation-name: ty-arm-swing-r; }
+.ty-arm-clap-l { animation-name: ty-arm-clap-l; }
+.ty-arm-clap-r { animation-name: ty-arm-clap-r; }
+.ty-leg-l { animation-name: ty-leg-l; }
+.ty-leg-r { animation-name: ty-leg-r; }
+.ty-prop-tea { animation-name: ty-prop-tea; }
+.ty-steam { animation-name: ty-steam; }
+.ty-prop-book { animation-name: ty-prop-book; }
+.ty-zzz { animation-name: ty-zzz; }
+.ty-notes { animation-name: ty-notes; }
+
+/* 休息走動：走路時身體微晃（手腳擺動由 sway 動作負責） */
+@keyframes ty-walk-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3.5px) rotate(2deg); }
+}
+.ty-walking { animation: ty-walk-bob 0.45s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ty-char, .ty-char *, .ty-spotlight, .ty-walking, .room-fan {
+    animation: none !important;
+  }
+}
+
+/* ---- 木質與紙面 ---- */
+:root {
+  --wood: #d9a870;
+  --wood-light: #ebc594;
+  --wood-deep: #b57f4a;
+  --wood-line: #9a6a3c;
+  --paper: #fffaf0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wood: #7d5a38;
+    --wood-light: #96704a;
+    --wood-deep: #5f4229;
+    --wood-line: #45301d;
+    --paper: #1f1912;
+  }
+}
+.wood-frame {
+  border: 9px solid var(--wood);
+  border-color: var(--wood-light) var(--wood) var(--wood-deep) var(--wood);
+  border-radius: 1.5rem;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--wood-line), 0 8px 20px rgb(120 80 45 / 0.16);
+}
+.wood-sill {
+  height: 16px;
+  background:
+    repeating-linear-gradient(91deg, transparent 0 46px, rgb(120 75 35 / 0.14) 46px 47px, transparent 47px 83px),
+    linear-gradient(to bottom, var(--wood-light), var(--wood) 60%, var(--wood-deep));
+  border-block: 1px solid var(--wood-line);
+}
+.wood-button { box-shadow: inset 0 0 0 1.5px var(--wood); }
+.paper-card {
+  background: var(--paper);
+  border: 1.5px solid var(--wood);
+  border-top: 8px solid var(--wood);
+  box-shadow: 0 4px 14px rgb(120 80 45 / 0.1);
+}
+@media (max-width: 639px) {
+  .wood-frame { border-width: 6px; border-radius: 1.25rem; }
+  .paper-card { border-top-width: 6px; }
+}
+.calendar-ring {
+  width: 7px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #8d6a4a, #e7cfae 45%, #8d6a4a);
+  box-shadow: 0 1px 2px rgb(80 50 25 / 0.35);
+}
+/* 清潔流程：木牌分組、木釘編號、告示板夾 */
+.wood-plank {
+  background:
+    repeating-linear-gradient(91deg, transparent 0 62px, rgb(120 75 35 / 0.12) 62px 63px, transparent 63px 117px),
+    linear-gradient(to bottom, var(--wood-light), var(--wood));
+  border-block: 1px solid var(--wood-deep);
+}
+.wood-peg {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -2px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wood-deep);
+  background: var(--wood-light);
+  font-size: 14px;
+  font-weight: 800;
+}
+.board-clip {
+  width: 92px;
+  height: 30px;
+  border-radius: 12px 12px 7px 7px;
+  border: 1px solid var(--wood-line);
+  background: radial-gradient(circle at 50% 36%, var(--paper) 0 4px, var(--wood-line) 4px 5px, transparent 5px), linear-gradient(to bottom, var(--wood-light), var(--wood-deep));
+  box-shadow: 0 2px 5px rgb(80 50 25 / 0.3);
+}
+/* 操作紀錄：梅枝時間軸 */
+.twig-line { position: relative; padding-left: 34px; }
+.twig-line::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  left: 11px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, var(--wood-deep), var(--wood-line));
+}
+/* 彈出視窗：木框紙面；手機是貼齊底部的面板，不畫下框 */
+.wood-modal {
+  border: 8px solid var(--wood);
+  border-color: var(--wood-light) var(--wood) var(--wood-deep) var(--wood);
+  border-radius: 1.4rem;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--wood-line), 0 16px 40px rgb(60 35 15 / 0.35);
+}
+@media (max-width: 639px) {
+  .wood-modal { border-width: 6px 6px 0; border-radius: 1.25rem 1.25rem 0 0; }
+}
+/* 輪值名單的拖曳把手 */
+.wood-handle {
+  border: 1px solid var(--wood-deep);
+  background: linear-gradient(to bottom, var(--wood-light), var(--wood));
+}

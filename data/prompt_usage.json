@@ -1,0 +1,14 @@
+{
+  "table": "prompt_usage",
+  "columns": [
+    "id",
+    "date",
+    "actor_name",
+    "actor_source",
+    "member_id",
+    "member_name",
+    "created_at"
+  ],
+  "rowCount": 0,
+  "rows": []
+}

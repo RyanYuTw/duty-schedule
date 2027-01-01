@@ -1,0 +1,14 @@
+{
+  "table": "account_mappings",
+  "columns": [
+    "id",
+    "account_key",
+    "account_key_normalized",
+    "account_label",
+    "member_id",
+    "created_at",
+    "updated_at"
+  ],
+  "rowCount": 0,
+  "rows": []
+}

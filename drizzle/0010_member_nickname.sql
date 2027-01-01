@@ -1,0 +1,1 @@
+ALTER TABLE members ADD COLUMN nickname TEXT NOT NULL DEFAULT '';
