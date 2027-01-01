@@ -217,6 +217,19 @@ async function matchAccountMapping(
   return null;
 }
 
+/** 從人員相關的操作紀錄整理出曾出現的姓名與暱稱，包含已刪除或改過名的人 */
+function memberNamesInAudit(rows: Array<{ actionType: string; summary: string; beforeText: string; afterText: string }>): string[] {
+  const names = new Set<string>();
+  for (const r of rows) {
+    if (!["create_member", "update_member", "delete_member", "swap_members"].includes(r.actionType)) continue;
+    for (const name of [...r.beforeText.split("、"), ...r.afterText.split("、")]) names.add(name.trim());
+    const nicknames = /暱稱 (.+?)(?: → (.+?))?(?:、順序|；|$)/.exec(r.summary);
+    for (const name of nicknames?.slice(1) ?? []) if (name) names.add(name);
+  }
+  names.delete("");
+  return [...names];
+}
+
 async function writeAudit(
   db: Db,
   actor: Actor,
@@ -1353,6 +1366,8 @@ export const Actions = {
       ),
       actors: z.array(z.string()),
       actionTypes: z.array(z.string()),
+      /** 紀錄中出現過的人員姓名與暱稱（含已刪除），供畫面避免斷行 */
+      memberNames: z.array(z.string()),
     }),
     async handler(ctx, args) {
       const db = ctx.db<typeof schema>();
@@ -1371,7 +1386,13 @@ export const Actions = {
         .orderBy(desc(schema.auditLog.id))
         .limit(args.limit);
       const all = await db
-        .select({ actorName: schema.auditLog.actorName, actionType: schema.auditLog.actionType })
+        .select({
+          actorName: schema.auditLog.actorName,
+          actionType: schema.auditLog.actionType,
+          summary: schema.auditLog.summary,
+          beforeText: schema.auditLog.beforeText,
+          afterText: schema.auditLog.afterText,
+        })
         .from(schema.auditLog);
       return {
         rows: rows.map((r) => ({
@@ -1386,6 +1407,7 @@ export const Actions = {
         })),
         actors: [...new Set(all.map((r) => r.actorName))].sort(),
         actionTypes: [...new Set(all.map((r) => r.actionType))].sort(),
+        memberNames: memberNamesInAudit(all),
       };
     },
   }),
