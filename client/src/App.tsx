@@ -409,7 +409,7 @@ export function App() {
             }
           />
         )}
-        {tab === "audit" && <AuditTab />}
+        {tab === "audit" && <AuditTab members={data.members} />}
         {tab === "settings" && (
           <SettingsTab
             data={data}
@@ -469,7 +469,7 @@ export function App() {
 
       {confirm && (
         <Modal title={confirm.title} onClose={() => setConfirm(null)} zClass="z-50">
-          <p className="text-sm leading-6">{confirm.body}</p>
+          <p className="text-sm leading-6"><KeepTogether text={confirm.body} members={data.members} /></p>
           <div className="mt-5 flex gap-3">
             <button type="button" className="flex-1 rounded-full border border-[var(--wood)] py-2.5" onClick={() => setConfirm(null)}>
               取消
@@ -500,7 +500,7 @@ export function App() {
                 aria-label={`我是${m.displayName}`}
               >
                 <Tangyuan color={m.color} accessory={m.accessory} style={m.style} size={52} label={m.displayName} seed={m.id} character={m.character} />
-                <span className="text-sm font-medium">{m.displayName}</span>
+                <span className="max-w-full truncate text-sm font-medium">{m.displayName}</span>
               </button>
             ))}
           </div>
@@ -552,7 +552,7 @@ export function App() {
                 }`}
               >
                 <Tangyuan color={m.color} accessory={m.accessory} style={m.style} size={52} label={m.displayName} seed={m.id} character={m.character} />
-                <span className="text-sm font-medium">{m.displayName}</span>
+                <span className="max-w-full truncate text-sm font-medium">{m.displayName}</span>
               </button>
             ))}
           </div>
@@ -618,6 +618,22 @@ function Modal({ title, onClose, children, zClass = "z-40" }: { title: string; o
         </div>
       </div>
     </div>
+  );
+}
+
+const DATE_PATTERN = String.raw`(?:\d{4}\s*年\s*)?\d{1,2}\s*月\s*\d{1,2}\s*日(?:（週.）)?|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}（週.）`;
+
+/** 內文中的日期與姓名整組換行，不從中間斷開；前後緊鄰的標點一起帶著走，避免落在行首 */
+function KeepTogether({ text, members }: { text: string; members: Member[] }) {
+  const names = [...new Set(members.flatMap((m) => [m.name, m.displayName]))]
+    .filter((n) => n.length > 1)
+    .sort((a, b) => b.length - a.length)
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const parts = text.split(new RegExp(`([（「]?(?:${[DATE_PATTERN, ...names].join("|")})[、，。；：）」・]*)`));
+  return (
+    <>
+      {parts.map((part, i) => (i % 2 === 1 ? <span key={i} className="inline-block max-w-full">{part}</span> : part))}
+    </>
   );
 }
 
@@ -1112,7 +1128,7 @@ function OrderTab({
                     {isMine && <Badge tone="highlight">我</Badge>}
                     {isNext && <Badge tone="warn">下一位</Badge>}
                     {!m.active && <Badge tone="dim">已停用</Badge>}
-                    {selected && <Badge>已選，點另一位互換</Badge>}
+                    {selected && <Badge><span className="max-sm:hidden">已選，</span>點另一位互換</Badge>}
                   </span>
                 </span>
               </button>
@@ -1144,7 +1160,7 @@ function OrderTab({
 }
 
 // ---------------- 操作紀錄 ----------------
-function AuditTab() {
+function AuditTab({ members }: { members: Member[] }) {
   const [actor, setActor] = useState("");
   const [actionType, setActionType] = useState("");
   const [from, setFrom] = useState("");
@@ -1226,10 +1242,10 @@ function AuditTab() {
                 {new Date(r.createdAt).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}
               </span>
             </div>
-            <p className="mt-1.5 leading-6">{r.summary}</p>
+            <p className="mt-1.5 leading-6"><KeepTogether text={r.summary} members={members} /></p>
             {(r.beforeText || r.afterText) && (
               <p className="mt-1 text-xs leading-5 text-[var(--dim)]">
-                變更前：{r.beforeText || "（無）"} → 變更後：{r.afterText || "（無）"}
+                <KeepTogether text={`變更前：${r.beforeText || "（無）"} → 變更後：${r.afterText || "（無）"}`} members={members} />
               </p>
             )}
           </li>
@@ -1852,7 +1868,9 @@ function SettingsTab({
           <>
             <h4 className="mb-1 mt-5 font-bold">假日節慶（照常輪值）</h4>
             <p className="text-sm leading-6 text-[var(--dim)]">
-              {data.holidays.filter((h) => h.kind === "festival").map((h) => `${fmtShort(h.date)} ${h.label}`).join("・")}
+              {data.holidays.filter((h) => h.kind === "festival").map((h, i, all) => (
+                <span key={h.id} className="inline-block">{`${fmtShort(h.date)} ${h.label}${i < all.length - 1 ? "・" : ""}`}</span>
+              ))}
             </p>
           </>
         )}
