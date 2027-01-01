@@ -324,6 +324,20 @@ function bodyRect(p: Pt, seatW: number, width: number): Rect {
   return { l: cx - size * 0.31, r: cx + size * 0.31, t: cy - h / 2, b: cy + h / 2 };
 }
 
+/** 沿著這條路線走，途中會不會從停在 rest 的湯圓面前經過、擋住牠 */
+function pathCovers(path: Pt[], rest: Pt, seatW: number): boolean {
+  const body = bodyRect(rest, seatW, 100);
+  const limit = (body.r - body.l) * (body.b - body.t) * 0.08;
+  return path.slice(1).some((to, i) => {
+    const from = path[i] ?? to;
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y)));
+    return Array.from({ length: steps + 1 }, (_, k) => ({
+      x: from.x + ((to.x - from.x) * k) / steps,
+      y: from.y + ((to.y - from.y) * k) / steps,
+    })).some((p) => p.y >= rest.y && overlapArea(bodyRect(p, seatW, 100), body) > limit);
+  });
+}
+
 /** 移動中的湯圓現在或即將（約 0.3 秒內）碰到這個標籤：標籤先淡出讓路 */
 function isPassing(w: Walker, box: Rect, seatW: number, width: number): boolean {
   const next = w.points[0];
@@ -765,9 +779,22 @@ export function TangyuanScene({
             });
           }
         }
-        // 不選會疊到別人停留處的地點（例如站到沙發上打盹的人身上）
-        const taken = walkersRef.current.map(restPoint).filter((p): p is Pt => p != null);
-        const free = options.filter((o) => !taken.some((p) => spotsCollide(o.spot, p, seatWidth(list.length))));
+        // 不選會疊到別人停留處的地點（例如站到沙發上打盹的人身上），
+        // 也不選會互相擋住的：自己往返會經過別人面前，或自己停在別人接下來要走的路上
+        const width = seatWidth(list.length);
+        const seat = seatOf(m.id);
+        const others = walkersRef.current.map((w) => ({
+          rest: restPoint(w),
+          path: w.phase === "returning" ? [{ x: w.x, y: w.y }, ...w.points] : [seatOf(w.id), ...w.route],
+        }));
+        const free = options.filter((o) => {
+          const path = [seat, ...routePoints(seat, o.spot, seats)];
+          return others.every(
+            ({ rest, path: otherPath }) =>
+              (!rest || (!spotsCollide(o.spot, rest, width) && !pathCovers(path, rest, width))) &&
+              !pathCovers(otherPath, o.spot, width),
+          );
+        });
         options.splice(0, options.length, ...free);
         if (options.length === 0) {
           countdownRef.current.set(m.id, rand(3, 6));
@@ -783,7 +810,6 @@ export function TangyuanScene({
           }
         }
         if (!pick) continue;
-        const seat = seatOf(m.id);
         const route = routePoints(seat, pick.spot, seats);
         walkersRef.current = [
           ...walkersRef.current,
