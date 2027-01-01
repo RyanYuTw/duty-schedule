@@ -7,6 +7,7 @@ import { z, type ActionsModule, type Ctx, type SpaceDb } from "@hatch/space-sdk"
 import { buildClient, clientDist } from "@hatch/space-sdk/build";
 import { Actions } from "../server/src/actions";
 import { openDb } from "./db";
+import { fetchHolidays } from "./holidays";
 
 const port = Number(process.env.PORT ?? 3000);
 const hostname = process.env.HOST || "127.0.0.1";
@@ -39,8 +40,27 @@ const ctx: Ctx = {
   viewer: { source: "local", isOwner: true, userId: "local-owner", ownerUserId: "local-owner" },
   db: <S extends Record<string, unknown>>() => db as unknown as SpaceDb<S>,
   invalidateQueries: () => broadcast("invalidate"),
-  agent: { spawnTask: async () => ({ ok: false, error: "本機版不支援 Google 假日同步，請手動新增假日" }) },
+  agent: {
+    // Muse 由 agent 讀取日曆再回寫；獨立伺服器直接讀取公開日曆，走同一個回寫 action
+    spawnTask: async (_prompt, options) => {
+      if (options?.expectsAction !== "saveHolidaysFromAgent") return { ok: false, error: "獨立伺服器不支援這項背景作業" };
+      try {
+        await syncHolidays();
+        return { ok: true };
+      } catch (e) {
+        console.error("假日同步失敗", e);
+        return { ok: false, error: `${e instanceof Error ? e.message : String(e)}，沿用現有假日` };
+      }
+    },
+  },
 };
+
+async function syncHolidays(): Promise<void> {
+  const year = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", year: "numeric" }).format(new Date()));
+  const feed = await fetchHolidays([year, year + 1]);
+  const save = Actions.saveHolidaysFromAgent;
+  await save.handler(ctx, save.request.parse({ ok: true, ...feed, note: `涵蓋 ${year}、${year + 1} 年（Google 公開日曆）` }));
+}
 
 async function handleAction(req: Request): Promise<Response> {
   // 要求 JSON：其他網站無法用簡單表單跨站寫入。

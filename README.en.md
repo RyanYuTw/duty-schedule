@@ -27,9 +27,11 @@ Members sit in their own places and now and then get up to enjoy the view, have 
 
 | Environment | Start | Sign-in | Google holiday sync |
 |---|---|---|---|
-| Local | `bun run start` | None; accepts connections from this computer only | No; add holidays by hand |
-| Remote host | `HOST=0.0.0.0 APP_PASSWORD=… bun run start` | Shared password | No; add holidays by hand |
-| Muse | `bun run pack:muse`, then update the space | Platform account | Yes |
+| Local | `bun run start` | None; accepts connections from this computer only | Yes, from the public calendar |
+| Remote host | `HOST=0.0.0.0 APP_PASSWORD=… bun run start` | Shared password | Yes, from the public calendar |
+| Muse | `bun run pack:muse`, then update the space | Platform account | Yes, read by Muse |
+
+Holidays come from Google's public "Holidays in Taiwan" calendar. No sign-in or API key is needed, but the server must be able to reach `calendar.google.com`. Opening the page refreshes this year's and next year's holidays if the last sync was more than 20 hours ago; "立即同步" on the settings page does it at once. Holidays and make-up workdays added by hand are never overwritten, and a failed sync keeps the existing data.
 
 ### Local
 

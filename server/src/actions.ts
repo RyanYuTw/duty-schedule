@@ -5,7 +5,7 @@
 //   要求自選身分（須為輪值人員姓名），並在紀錄標明 self_selected。
 // - gender 僅供湯圓角色生成，API 只回傳 style（short/long），不回傳性別標籤。
 import { defineAction, z, type ActionsModule, type Ctx, type SpaceDb } from "@hatch/space-sdk";
-import { and, asc, desc, eq, gte, like, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, like, lte, ne, or } from "drizzle-orm";
 import { CHECKLIST_NOTICE, OWNER_NAME } from "./owner";
 import * as schema from "./schema";
 
@@ -293,7 +293,9 @@ async function loadRoster(db: Db): Promise<RosterContext> {
   const all = await db.select().from(schema.members).orderBy(asc(schema.members.sortOrder), asc(schema.members.id));
   const activeMembers = all.filter((m) => m.active === 1);
   const [cfg] = await db.select().from(schema.settings).where(eq(schema.settings.id, 1));
-  const holidayRows = await db.select().from(schema.holidays);
+  // 手動排在最後：同一天也有同步資料時，顯示手動填的名稱
+  const holidayRows = (await db.select().from(schema.holidays))
+    .sort((a, b) => Number(a.source === "manual") - Number(b.source === "manual"));
   const overrideRows = await db.select().from(schema.overrides);
   let startIndex = 0;
   if (cfg?.startMemberId != null) {
@@ -1157,7 +1159,7 @@ export const Actions = {
   }),
 
   saveHolidaysFromAgent: defineAction({
-    description: "湯圓同步任務回寫國定假日與節慶（取代 google/seed 來源列，保留手動覆寫）。同步失敗時保留上次資料。",
+    description: "湯圓同步任務回寫國定假日與節慶（取代同步年份的 google/seed 來源列，保留手動覆寫與更早年份）。同步失敗時保留上次資料。",
     request: z.object({
       ok: z.boolean(),
       holidays: z.array(z.object({ date: dateStr, label: z.string().trim().max(80) })).max(200).default([]),
@@ -1190,30 +1192,31 @@ export const Actions = {
         ctx.invalidateQueries();
         return { ok: true };
       }
-      // 取代 google/seed 列，手動覆寫（manual）保留
-      const existing = await db.select().from(schema.holidays);
-      for (const row of existing) {
-        if (row.source === "google" || row.source === "seed") {
-          await db.delete(schema.holidays).where(eq(schema.holidays.id, row.id));
-        }
-      }
       const seen = new Set<string>();
+      const rows: Array<typeof schema.holidays.$inferInsert> = [];
       for (const h of args.holidays) {
         const key = `holiday:${h.date}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        await db.insert(schema.holidays).values({ date: h.date, label: h.label, source: "google", kind: "holiday", createdAt: now });
+        rows.push({ date: h.date, label: h.label, source: "google", kind: "holiday", createdAt: now });
       }
       for (const f of args.festivals) {
         const key = `festival:${f.date}:${f.label}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        await db.insert(schema.holidays).values({ date: f.date, label: f.label, source: "google", kind: "festival", createdAt: now });
+        rows.push({ date: f.date, label: f.label, source: "google", kind: "festival", createdAt: now });
       }
-      await db
-        .update(schema.settings)
-        .set({ holidaysSyncedAt: now, holidaysSyncNote: args.note || "同步成功" })
-        .where(eq(schema.settings.id, 1));
+      // 取代同步年份的 google/seed 列，手動覆寫（manual）保留。
+      // 更早年份的假日也要保留：輪值從起始日逐日推算，少了過去的假日，之後的順序會位移。
+      const firstYear = args.holidays.map((h) => h.date.slice(0, 4)).sort()[0];
+      await db.batch([
+        db.delete(schema.holidays).where(and(ne(schema.holidays.source, "manual"), gte(schema.holidays.date, `${firstYear}-01-01`))),
+        db.insert(schema.holidays).values(rows),
+        db
+          .update(schema.settings)
+          .set({ holidaysSyncedAt: now, holidaysSyncNote: args.note || "同步成功" })
+          .where(eq(schema.settings.id, 1)),
+      ]);
       await writeAudit(
         db,
         { name: "系統同步", source: "platform" },
