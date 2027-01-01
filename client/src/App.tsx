@@ -1240,6 +1240,20 @@ function AuditTab() {
 }
 
 // ---------------- 設定 ----------------
+/** 設定頁假日清單的一列：手機上日期與名稱上下排，日期和右側按鈕都不斷行 */
+function HolidayRow({ date, label, children }: { date: string; label: string; children: ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center gap-2 py-2">
+      <div className="flex flex-col max-sm:grow sm:flex-row sm:items-center sm:gap-2">
+        <span className="whitespace-nowrap font-medium max-sm:text-sm max-sm:[word-spacing:-0.15em]">{fmtZh(date)}</span>
+        {/* 手機上不讓長名稱撐寬這一欄，以免把按鈕擠到下一行 */}
+        {label && <span className="text-sm text-[var(--dim)] [overflow-wrap:anywhere] max-sm:w-0 max-sm:min-w-full">{label}</span>}
+      </div>
+      {children}
+    </li>
+  );
+}
+
 function SettingsTab({
   data, actorName, withActor, onPickActor, onError, invalidate, askConfirm,
   present, highlightMember, highlightSourceLabel, onPickHighlight,
@@ -1729,16 +1743,14 @@ function SettingsTab({
           {data.holidays.filter((h) => h.kind === "holiday" && h.source !== "manual").map((h) => {
             const overridden = data.holidays.some((w) => w.kind === "workday" && w.date === h.date);
             return (
-              <li key={h.id} className="flex items-center gap-2 py-2">
-                <span className="font-medium">{fmtZh(h.date)}</span>
-                <span className="text-sm text-[var(--dim)]">{h.label}</span>
+              <HolidayRow key={h.id} date={h.date} label={h.label}>
                 {overridden ? (
                   <Badge>已標記照常上班</Badge>
                 ) : (
                   <button
                     type="button"
                     aria-label={`標記${h.date}照常上班`}
-                    className="ml-auto wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm"
+                    className="ml-auto shrink-0 whitespace-nowrap wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm"
                     onClick={() =>
                       askConfirm({
                         title: "標記照常上班",
@@ -1751,7 +1763,7 @@ function SettingsTab({
                     標記照常上班
                   </button>
                 )}
-              </li>
+              </HolidayRow>
             );
           })}
           {data.holidays.filter((h) => h.kind === "holiday" && h.source !== "manual").length === 0 && (
@@ -1762,13 +1774,11 @@ function SettingsTab({
         <h4 className="mb-1 mt-5 font-bold">公司自訂假日</h4>
         <ul className="mb-3 divide-y divide-[var(--border)]">
           {data.holidays.filter((h) => h.kind === "holiday" && h.source === "manual").map((h) => (
-            <li key={h.id} className="flex items-center gap-2 py-2">
-              <span className="font-medium">{fmtZh(h.date)}</span>
-              {h.label && <span className="text-sm text-[var(--dim)]">{h.label}</span>}
+            <HolidayRow key={h.id} date={h.date} label={h.label}>
               <button
                 type="button"
                 aria-label={`刪除自訂假日${h.date}`}
-                className="ml-auto wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm text-[var(--danger)]"
+                className="ml-auto shrink-0 whitespace-nowrap wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm text-[var(--danger)]"
                 onClick={() =>
                   askConfirm({
                     title: "刪除自訂假日",
@@ -1780,7 +1790,7 @@ function SettingsTab({
               >
                 刪除
               </button>
-            </li>
+            </HolidayRow>
           ))}
           {data.holidays.filter((h) => h.kind === "holiday" && h.source === "manual").length === 0 && (
             <li className="py-2 text-sm text-[var(--dim)]">目前沒有自訂假日。</li>
@@ -1803,13 +1813,11 @@ function SettingsTab({
         <p className="mb-2 text-sm text-[var(--dim)]">星期六補班或國定假日照常上班時標記，該日照常輪值。</p>
         <ul className="mb-3 divide-y divide-[var(--border)]">
           {data.holidays.filter((h) => h.kind === "workday").map((h) => (
-            <li key={h.id} className="flex items-center gap-2 py-2">
-              <span className="font-medium">{fmtZh(h.date)}</span>
-              <span className="text-sm text-[var(--dim)]">{h.label}</span>
+            <HolidayRow key={h.id} date={h.date} label={h.label}>
               <button
                 type="button"
                 aria-label={`移除${h.date}照常上班標記`}
-                className="ml-auto wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm text-[var(--danger)]"
+                className="ml-auto shrink-0 whitespace-nowrap wood-button rounded-full bg-[var(--surface-alt)] px-3 py-1.5 text-sm text-[var(--danger)]"
                 onClick={() =>
                   askConfirm({
                     title: "移除照常上班標記",
@@ -1821,7 +1829,7 @@ function SettingsTab({
               >
                 移除標記
               </button>
-            </li>
+            </HolidayRow>
           ))}
           {data.holidays.filter((h) => h.kind === "workday").length === 0 && (
             <li className="py-2 text-sm text-[var(--dim)]">目前沒有照常上班／補班標記。</li>
